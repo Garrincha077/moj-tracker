@@ -1,0 +1,3425 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sentiment & Swing Tracker Pro v21.4</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-light: #dbeafe;
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --text-main: #0f172a;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --border: #e2e8f0;
+            --input-bg: #ffffff;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+            --success-border: #6ee7b7;
+            --warning: #f59e0b;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --warning-border: #fcd34d;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+            --danger-border: #fca5a5;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --swing-color: #a855f7;
+        }
+
+        body.dark-mode {
+            --primary: #60a5fa;
+            --primary-hover: #3b82f6;
+            --primary-light: #1e3a8a;
+            --bg-body: #0f172a;
+            --bg-surface: #1e293b;
+            --text-main: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            --border: #334155;
+            --input-bg: #0f172a;
+            --success: #34d399;
+            --success-bg: #064e3b;
+            --success-text: #6ee7b7;
+            --success-border: #059669;
+            --warning: #fbbf24;
+            --warning-bg: #78350f;
+            --warning-text: #fcd34d;
+            --warning-border: #d97706;
+            --danger: #f87171;
+            --danger-bg: #7f1d1d;
+            --danger-text: #fca5a5;
+            --danger-border: #dc2626;
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        header {
+            margin-bottom: 40px;
+            text-align: center;
+            position: relative;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--swing-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 30px;
+            right: 0;
+            background: var(--bg-surface);
+            border: 2px solid var(--border);
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 32px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--text-main);
+        }
+
+        /* TABS */
+        .tab-navigation {
+            display: flex;
+            justify-content: center;
+            background: var(--bg-surface);
+            padding: 8px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 40px;
+            gap: 8px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 14px 28px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-radius: 10px;
+            transition: var(--transition);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--swing-color) 100%);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* FORMS */
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            align-items: start;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .label-info {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            background-color: var(--input-bg);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        input:hover,
+        select:hover {
+            border-color: var(--text-tertiary);
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        input::placeholder {
+            color: var(--text-tertiary);
+            opacity: 0.7;
+        }
+
+        .btn-group {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 16px 24px;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button[type="submit"],
+        .primary-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--swing-color) 100%);
+            color: white;
+            flex: 2;
+            box-shadow: var(--shadow-md);
+        }
+
+        button[type="submit"]:hover,
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        button[type="submit"]:active,
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .clear-btn,
+        .secondary-btn {
+            background-color: var(--bg-surface);
+            border: 2px solid var(--border);
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .clear-btn:hover,
+        .secondary-btn:hover {
+            background-color: var(--bg-body);
+            border-color: var(--text-secondary);
+            color: var(--text-main);
+        }
+
+        .delete-btn,
+        .edit-btn {
+            background: transparent;
+            padding: 8px;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .edit-btn:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .export-btn {
+            background-color: var(--success);
+            color: white;
+            border: 2px solid var(--success);
+            font-size: 0.95rem;
+            padding: 12px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* RESULTS */
+        #result,
+        #swingResult {
+            margin-top: 32px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box {
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 3px solid transparent;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, currentColor, transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: 900;
+            display: block;
+            line-height: 1;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-recommendation {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        .result-details {
+            font-size: 0.95rem;
+            margin-top: 16px;
+            opacity: 1;
+            border-top: 2px solid rgba(0, 0, 0, 0.1);
+            padding-top: 16px;
+            line-height: 1.8;
+        }
+
+        /* LIGHT MODE COLORS (Default) */
+        .extreme-bullish {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: var(--success-text);
+            border-color: var(--success-border);
+        }
+
+        .bullish {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
+        .neutral {
+            background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
+            color: var(--warning-text);
+            border-color: var(--warning-border);
+        }
+
+        .bearish {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .extreme-bearish {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: var(--danger-text);
+            border-color: var(--danger-border);
+        }
+
+        /* DARK MODE OVERRIDES - High Contrast Fix */
+        body.dark-mode .extreme-bullish {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            color: #a7f3d0;
+            border-color: #059669;
+        }
+
+        body.dark-mode .bullish {
+            background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+            color: #bbf7d0;
+            border-color: #22c55e;
+        }
+
+        body.dark-mode .neutral {
+            background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+            color: #fcd34d;
+            border-color: #d97706;
+        }
+
+        body.dark-mode .bearish {
+            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+            color: #fca5a5;
+            border-color: #f87171;
+        }
+
+        body.dark-mode .extreme-bearish {
+            background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%);
+            color: #fecaca;
+            border-color: #dc2626;
+        }
+
+        .external-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .external-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* TABLES */
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-top: 20px;
+            max-height: 500px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--bg-body);
+            color: var(--text-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background-color: var(--bg-body);
+        }
+
+        .score-cell-content {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .sc-raw {
+            font-size: 0.8em;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        .sc-final {
+            font-size: 1.3em;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .sc-trend {
+            font-size: 0.8em;
+            color: var(--swing-color);
+            font-weight: 700;
+        }
+
+        .sig-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sig-buy {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border: 2px solid var(--success-border);
+        }
+
+        .sig-hold {
+            background-color: #f1f5f9;
+            color: #64748b;
+            border: 2px solid #cbd5e1;
+        }
+
+        .sig-sell {
+            background-color: var(--danger-bg);
+            color: var(--danger-text);
+            border: 2px solid var(--danger-border);
+        }
+
+        .delta-up {
+            color: var(--success);
+            font-size: 0.75em;
+            margin-left: 4px;
+            font-weight: 700;
+        }
+
+        .delta-down {
+            color: var(--danger);
+            font-size: 0.75em;
+            margin-left: 4px;
+            font-weight: 700;
+        }
+
+        .delta-neutral {
+            color: var(--text-tertiary);
+            font-size: 0.75em;
+            margin-left: 4px;
+        }
+
+        /* CHART */
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .history-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .editing-indicator {
+            background: linear-gradient(135deg, var(--warning-bg) 0%, #fef3c7 100%);
+            border: 2px solid var(--warning-border);
+            color: var(--warning-text);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-md);
+        }
+
+        .editing-indicator.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        /* GAUGE */
+        .gauge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .gauge-wrapper {
+            position: relative;
+            width: 320px;
+            height: 180px;
+            margin-bottom: 20px;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 24;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 24;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.6s;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        .gauge-center {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .gauge-value {
+            font-size: 3.5em;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .gauge-label {
+            font-size: 1.2em;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+
+        .signal-box {
+            margin-top: 24px;
+            padding: 20px 40px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .signal-text {
+            font-size: 1.8em;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .indicator-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 32px;
+        }
+
+        .indicator-item {
+            background: var(--bg-body);
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            border: 2px solid var(--border);
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+
+        .indicator-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .indicator-item.bullish-ind {
+            border-left: 6px solid var(--success);
+        }
+
+        .indicator-item.bearish-ind {
+            border-left: 6px solid var(--danger);
+        }
+
+        .indicator-item.neutral-ind {
+            border-left: 6px solid var(--warning);
+        }
+
+        .indicator-name {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .indicator-value {
+            font-size: 1.8em;
+            font-weight: 900;
+            margin: 8px 0;
+        }
+
+        .indicator-signal {
+            font-size: 0.85em;
+            margin-top: 8px;
+            font-weight: 700;
+        }
+
+        .indicator-contribution {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8em;
+        }
+
+        .contribution-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            color: var(--text-secondary);
+        }
+
+        .contribution-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1em;
+        }
+
+        .contribution-range {
+            font-size: 0.75em;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        .swing-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .swing-info h3 {
+            color: white;
+            margin: 0 0 12px 0;
+            font-size: 1.5rem;
+        }
+
+        .swing-info p {
+            margin: 0;
+            opacity: 0.95;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* BACKUP SECTION */
+        .backup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .backup-card {
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        .backup-card h3 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 1.3rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .stat-unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* PERIOD BUTTONS */
+        .period-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .period-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .period-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* DASHBOARD STYLES */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .dashboard-card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 2px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--swing-color));
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .dashboard-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .dashboard-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        .dashboard-value {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+            margin: 16px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--swing-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-sublabel {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .trend-up {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+        }
+
+        .trend-down {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid var(--danger-border);
+        }
+
+        .trend-neutral {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            border: 1px solid var(--warning-border);
+        }
+
+        .insight-item {
+            padding: 12px;
+            background: var(--bg-body);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .insight-icon {
+            font-size: 1.2rem;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .insight-text {
+            flex: 1;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .alert-box {
+            padding: 16px;
+            border-radius: var(--radius);
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, var(--warning-bg) 0%, #fef3c7 100%);
+            color: var(--warning-text);
+            border: 2px solid var(--warning-border);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, var(--success-bg) 0%, #d1fae5 100%);
+            color: var(--success-text);
+            border: 2px solid var(--success-border);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, var(--danger-bg) 0%, #fee2e2 100%);
+            color: var(--danger-text);
+            border: 2px solid var(--danger-border);
+        }
+
+        .mini-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 60px;
+            margin-top: 16px;
+        }
+
+        .mini-bar {
+            flex: 1;
+            background: var(--primary);
+            border-radius: 4px 4px 0 0;
+            transition: var(--transition);
+            opacity: 0.6;
+        }
+
+        .mini-bar:hover {
+            opacity: 1;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: var(--bg-body);
+            border-radius: 8px;
+        }
+
+        .stat-item-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .stat-item-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .zone-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--bg-body);
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .zone-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .zone-badge {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            .backup-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-navigation {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .tab-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .result-score {
+                font-size: 3rem;
+            }
+
+            .result-recommendation {
+                font-size: 1.2rem;
+            }
+
+            .gauge-wrapper {
+                width: 280px;
+                height: 160px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            th,
+            td {
+                padding: 12px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .theme-toggle {
+                top: 20px;
+                padding: 10px;
+            }
+
+            button {
+                padding: 14px 20px;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* LOADING STATES */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* TOOLTIP */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 12px;
+            background: var(--text-main);
+            color: var(--bg-surface);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Sentiment & Swing Tracker</h1>
+            <div class="subtitle">Professional Edition v21.3</div>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Promijeni temu">🌙</button>
+        </header>
+
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="openTab(event, 'sentimentTab')">
+                📈 Sentiment
+            </button>
+            <button class="tab-btn" onclick="openTab(event, 'swingTab')">
+                ⚡ Swing
+            </button>
+            <button class="tab-btn" onclick="openTab(event, 'backupTab')">
+                💾 Backup
+            </button>
+        </div>
+
+        <div id="sentimentTab" class="tab-content active">
+            <div class="card" style="padding: 0; overflow: hidden; height: 74px; margin-bottom: 32px;">
+                <div id="tradingview-widget-container"></div>
+            </div>
+
+            <div id="sentimentDashboard" class="dashboard-container"></div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+                    <h2 style="margin: 0;">📊 Sentiment vs Swing Chart</h2>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="period-btn active" onclick="setChartPeriod(7)" data-period="7">7 dana</button>
+                        <button class="period-btn" onclick="setChartPeriod(30)" data-period="30">30 dana</button>
+                        <button class="period-btn" onclick="setChartPeriod(90)" data-period="90">90 dana</button>
+                        <button class="period-btn" onclick="setChartPeriod(0)" data-period="0">Sve</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div id="sentimentEditIndicator" class="editing-indicator">
+                    <span>✏️ Uređivanje unosa: <strong id="editingDateSentiment"></strong></span>
+                    <button class="secondary-btn" onclick="cancelEditSentiment()">Odustani</button>
+                </div>
+                <h2 id="sentimentFormTitle">➕ Novi Unos (Sentiment)</h2>
+                <form id="sentimentForm">
+                    <div class="form-group">
+                        <label for="dateSentiment">Datum unosa</label>
+                        <input type="date" id="dateSentiment">
+                    </div>
+                    <div class="form-group">
+                        <label for="cnn">
+                            <span class="label-info">
+                                CNN Fear & Greed
+                                <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank"
+                                    class="external-link">🔗</a>
+                            </span>
+                        </label>
+                        <input type="number" id="cnn" step="1" min="0" max="100" placeholder="0-100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="naaim">
+                            <span class="label-info">
+                                NAAIM Exposure
+                                <a href="https://www.naaim.org/programs/naaim-exposure-index/" target="_blank"
+                                    class="external-link">🔗</a>
+                            </span>
+                        </label>
+                        <input type="number" id="naaim" step="0.1" min="0" max="200" placeholder="30-100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="aaii_spread">
+                            <span class="label-info">
+                                AAII Spread (%)
+                                <a href="https://www.aaii.com/sentimentsurvey" target="_blank"
+                                    class="external-link">🔗</a>
+                            </span>
+                        </label>
+                        <input type="number" id="aaii_spread" step="0.1" min="-100" max="100" placeholder="-15.2"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pcr">Put/Call Ratio</label>
+                        <input type="number" id="pcr" step="0.01" min="0" placeholder="0.95" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rsi">RSI (S&P 500)</label>
+                        <input type="number" id="rsi" step="0.1" min="0" max="100" placeholder="30-70" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vix">VIX</label>
+                        <input type="number" id="vix" step="0.01" min="0" placeholder="18.50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dxy_30wma">DXY Trend</label>
+                        <select id="dxy_30wma">
+                            <option value="ravno" selected>Ravan / Neutralan</option>
+                            <option value="gore">Raste (Bearish)</option>
+                            <option value="dolje">Pada (Bullish)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dxy_momentum">DXY Momentum</label>
+                        <select id="dxy_momentum">
+                            <option value="neutral" selected>Neutralan</option>
+                            <option value="bullish_cross">Bullish Cross (Bearish)</option>
+                            <option value="bearish_cross">Bearish Cross (Bullish)</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" id="sentimentSubmitBtn">
+                            Izračunaj Sentiment
+                        </button>
+                        <button type="button" class="clear-btn" onclick="clearForm('sentimentForm')">
+                            Očisti
+                        </button>
+                    </div>
+                </form>
+                <div id="result"></div>
+            </div>
+
+            <div class="card">
+                <h3>📋 Povijest Unosa (Sentiment)</h3>
+                <div class="table-wrapper">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Datum</th>
+                                <th>Skor</th>
+                                <th>Signal</th>
+                                <th>CNN</th>
+                                <th>NAAIM</th>
+                                <th>AAII</th>
+                                <th>P/C</th>
+                                <th>RSI</th>
+                                <th>VIX</th>
+                                <th>DXY</th>
+                                <th>Akcije</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTbody"></tbody>
+                    </table>
+                </div>
+                <div class="history-controls">
+                    <button class="export-btn" onclick="exportSentimentCSV()">
+                        📥 Izvezi CSV
+                    </button>
+                    <button class="secondary-btn" onclick="deleteAllSentimentEntries()"
+                        style="color: var(--danger-text);">
+                        🗑️ Obriši Sve
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="swingTab" class="tab-content">
+            <div id="swingDashboard" class="dashboard-container"></div>
+            
+            <div class="card">
+                <div class="swing-info">
+                    <h3>⚡ Swing Trade Gauge</h3>
+                    <p>Kratkoročni sentiment (1-5 dana). Logika: <strong>65% Raw + 35% Trend (SMA5)</strong>.</p>
+                </div>
+                <div class="gauge-container">
+                    <div class="gauge-wrapper">
+                        <svg viewBox="0 0 200 120" style="width:100%;height:100%;">
+                            <defs>
+                                <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#10b981" />
+                                    <stop offset="50%" style="stop-color:#f59e0b" />
+                                    <stop offset="100%" style="stop-color:#ef4444" />
+                                </linearGradient>
+                            </defs>
+                            <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" />
+                            <path id="gaugeFill" class="gauge-fill" stroke="url(#gaugeGradient)"
+                                d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="251.2"
+                                stroke-dashoffset="251.2" />
+                        </svg>
+                        <div class="gauge-center">
+                            <div id="swingGaugeValue" class="gauge-value">---</div>
+                            <div id="swingGaugeLabel" class="gauge-label">UNESI</div>
+                        </div>
+                    </div>
+                    <div id="swingSignalBox" class="signal-box neutral" style="display:none;">
+                        <span id="swingSignalText" class="signal-text"></span>
+                    </div>
+                </div>
+                <div id="indicatorBreakdown" class="indicator-breakdown" style="display:none;"></div>
+            </div>
+
+            <div class="card">
+                <div id="swingEditIndicator" class="editing-indicator">
+                    <span>✏️ Uređivanje: <strong id="editingDateSwing"></strong></span>
+                    <button class="secondary-btn" onclick="cancelEditSwing()">Odustani</button>
+                </div>
+                <h2 id="swingFormTitle">➕ Novi Unos (Swing)</h2>
+                <form id="swingForm">
+                    <div class="form-group">
+                        <label for="dateSwing">Datum</label>
+                        <input type="date" id="dateSwing">
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_rsi">Daily RSI (S&P)</label>
+                        <input type="number" id="swing_rsi" step="0.1" min="0" max="100" placeholder="45" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_fomo">
+                            <span class="label-info">FOMO (% above 5 DMA) ⚡</span>
+                        </label>
+                        <input type="number" id="swing_fomo" step="0.1" min="0" max="100" placeholder="0-100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_fomoav">
+                            <span class="label-info">FOMO Av ⚡</span>
+                        </label>
+                        <input type="number" id="swing_fomoav" step="0.1" min="0" max="100" placeholder="0-100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_cnn">CNN Fear & Greed</label>
+                        <input type="number" id="swing_cnn" step="1" min="0" max="100" placeholder="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_dxy">DXY Daily Change</label>
+                        <select id="swing_dxy">
+                            <option value="strong_up">Snažno raste (>0.5%)</option>
+                            <option value="up">Raste (0.2-0.5%)</option>
+                            <option value="flat" selected>Stabilan (±0.2%)</option>
+                            <option value="down">Pada (0.2-0.5%)</option>
+                            <option value="strong_down">Snažno pada (>0.5%)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_aaii">AAII Bull Ratio (%)</label>
+                        <input type="number" id="swing_aaii" step="0.1" min="0" max="100" placeholder="35" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_vix">VIX Level</label>
+                        <input type="number" id="swing_vix" step="0.1" min="0" placeholder="18" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="swing_vix_change">VIX Daily Change (%)</label>
+                        <input type="number" id="swing_vix_change" step="0.1" placeholder="2.5" required>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" id="swingSubmitBtn">
+                            Izračunaj Swing Signal
+                        </button>
+                        <button type="button" class="clear-btn" onclick="clearForm('swingForm')">
+                            Očisti
+                        </button>
+                    </div>
+                </form>
+                <div id="swingResult"></div>
+            </div>
+
+            <div class="card">
+                <h3>📋 Povijest Unosa (Swing)</h3>
+                <div class="table-wrapper">
+                    <table id="swingHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Datum</th>
+                                <th>Skor</th>
+                                <th>Signal</th>
+                                <th>RSI</th>
+                                <th>FOMO ⚡</th>
+                                <th>FOMO Av ⚡</th> <th>CNN</th>
+                                <th>DXY</th>
+                                <th>AAII</th>
+                                <th>VIX</th>
+                                <th>VIX Δ</th>
+                                <th>Akcije</th>
+                            </tr>
+                        </thead>
+                        <tbody id="swingHistoryTbody"></tbody>
+                    </table>
+                </div>
+                <div class="history-controls">
+                    <button class="export-btn" onclick="exportSwingCSV()">
+                        📥 Izvezi CSV
+                    </button>
+                    <button class="secondary-btn" onclick="deleteAllSwingEntries()"
+                        style="color: var(--danger-text);">
+                        🗑️ Obriši Sve
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="backupTab" class="tab-content">
+            <div class="card">
+                <h2>💾 Backup & Restore</h2>
+                <div class="backup-grid">
+                    <div class="backup-card" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border: 2px solid var(--success-border);">
+                        <h3 style="color: var(--success-text);">📤 Izvoz Podataka</h3>
+                        <p style="color: var(--success-text); margin-bottom: 20px; opacity: 0.9;">Preuzmi sve podatke u JSON formatu</p>
+                        <button class="export-btn" onclick="exportAllData()" style="width: 100%;">
+                            Izvezi podatke (JSON)
+                        </button>
+                    </div>
+                    <div class="backup-card" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border: 2px solid #93c5fd;">
+                        <h3 style="color: var(--primary);">📥 Uvoz Podataka</h3>
+                        <p style="color: var(--primary); margin-bottom: 20px; opacity: 0.9;">Učitaj podatke iz JSON datoteke</p>
+                        <input type="file" id="importFileInput" class="file-input-hidden" accept=".json"
+                            onchange="importAllData(event)">
+                        <button class="secondary-btn" onclick="document.getElementById('importFileInput').click()"
+                            style="width: 100%; background: white; border-color: var(--primary); color: var(--primary);">
+                            Uvezi podatke (JSON)
+                        </button>
+                    </div>
+                </div>
+
+                <div style="padding: 24px; background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border: 2px solid var(--danger-border); border-radius: var(--radius-lg); text-align: center;">
+                    <h3 style="color: var(--danger-text); margin-top: 0;">⚠️ Zona Opasnosti</h3>
+                    <p style="color: var(--danger-text); margin-bottom: 20px;">Ova akcija će trajno obrisati sve podatke!</p>
+                    <button class="secondary-btn" onclick="deleteAllData()"
+                        style="background: var(--danger); color: white; border-color: var(--danger); font-weight: 700;">
+                        🗑️ Obriši SVE podatke
+                    </button>
+                </div>
+
+                <div style="margin-top: 32px; padding: 24px; background: var(--bg-body); border: 1px solid var(--border); border-radius: var(--radius-lg);">
+                    <h3 style="margin-top: 0;">📊 Statistika Podataka</h3>
+                    <div id="dataStats" class="stats-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // Constants
+        const WEIGHTS_SENTIMENT = {
+            cnn: 0.10,
+            naaim: 0.25,
+            aaii: 0.10,
+            pcr: 0.05,
+            rsi: 0.15,
+            vix: 0.25,
+            dxy_trend: 0.06,
+            dxy_momentum: 0.04
+        };
+
+        // Global State
+        let sentimentChart;
+        let sentimentHistory = [];
+        let swingHistory = [];
+        let editingSentimentIndex = -1;
+        let editingSwingIndex = -1;
+        let chartPeriodDays = 7; // Default to 7 days
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadTradingViewWidget();
+            setDefaultDates();
+            loadAllData();
+            initSentimentChart();
+            setupEventListeners();
+            updateDataStats();
+            openTab(null, 'sentimentTab');
+            setChartPeriod(7); // Set default to 7 days
+        });
+
+        // Helper Functions
+        function normalize(v, minB, maxB) {
+            return Math.max(0, Math.min(100, ((v - minB) / (maxB - minB)) * 100));
+        }
+
+        function normalizeInverted(v, minB, maxB) {
+            return Math.max(0, Math.min(100, 100 - (((v - minB) / (maxB - minB)) * 100)));
+        }
+
+        function parseHrDate(str) {
+            const [d, m, y] = str.split('.').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function getSortedHistory(h, desc = false) {
+            return [...h].sort((a, b) => desc ? parseHrDate(b.date) - parseHrDate(a.date) : parseHrDate(a.date) - parseHrDate(b.date));
+        }
+
+        function formatValWithDelta(val, prevVal, inverted = false) {
+            if (prevVal === undefined || prevVal === null) return val;
+            const diff = val - prevVal;
+            if (Math.abs(diff) < 0.01) return val;
+            let colorClass = 'delta-neutral';
+            if (diff > 0) colorClass = inverted ? 'delta-down' : 'delta-up';
+            if (diff < 0) colorClass = inverted ? 'delta-up' : 'delta-down';
+            const arrow = diff > 0 ? '▲' : '▼';
+            return `${val}<span class="${colorClass}">${arrow}</span>`;
+        }
+
+        function getMovingAverage(history, n) {
+            if (!history || history.length === 0) return null;
+            const sorted = getSortedHistory(history, true);
+            const recent = sorted.slice(0, n);
+            if (recent.length === 0) return null;
+            const sum = recent.reduce((acc, curr) => acc + parseFloat(curr.score || 0), 0);
+            return sum / recent.length;
+        }
+
+        // --- NEW HELPER FOR CORRECT SMA CALCULATION ---
+        function getHistoricalSMA(history, currentDateInput, n) {
+            // Ako nema datuma, koristi današnji
+            const targetDate = currentDateInput ? new Date(currentDateInput) : new Date();
+            // Postavi vrijeme na ponoć da usporedba bude točna
+            targetDate.setHours(0, 0, 0, 0);
+
+            // 1. Filtriraj samo unose STARIJE od targetDate
+            const pastEntries = history.filter(e => {
+                const entryDate = parseHrDate(e.date); // e.date je u formatu dd.mm.yyyy
+                return entryDate < targetDate;
+            });
+
+            // 2. Ako nema prošlih unosa, nema trenda
+            if (pastEntries.length === 0) return null;
+
+            // 3. Sortiraj silazno (najnoviji prvo) i uzmi top N
+            const sorted = getSortedHistory(pastEntries, true);
+            const recent = sorted.slice(0, n);
+
+            // 4. Izračunaj prosjek
+            const sum = recent.reduce((acc, curr) => acc + parseFloat(curr.score || 0), 0);
+            return sum / recent.length;
+        }
+
+        function clearForm(formId) {
+            document.getElementById(formId).reset();
+            setDefaultDates();
+            if (formId === 'sentimentForm') cancelEditSentiment();
+            else if (formId === 'swingForm') cancelEditSwing();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('sentimentForm').addEventListener('submit', e => {
+                e.preventDefault();
+                calculateAndSaveSentiment();
+            });
+            document.getElementById('swingForm').addEventListener('submit', e => {
+                e.preventDefault();
+                calculateAndSaveSwing();
+            });
+        }
+
+        // Sentiment Calculation (65% Raw + 35% Trend)
+        function calculateAndSaveSentiment() {
+            const inputs = {
+                cnn: parseFloat(document.getElementById('cnn').value),
+                naaim: parseFloat(document.getElementById('naaim').value),
+                aaii_spread: parseFloat(document.getElementById('aaii_spread').value),
+                pcr: parseFloat(document.getElementById('pcr').value),
+                rsi: parseFloat(document.getElementById('rsi').value),
+                vix: parseFloat(document.getElementById('vix').value),
+                dxy_30wma: document.getElementById('dxy_30wma').value,
+                dxy_momentum: document.getElementById('dxy_momentum').value
+            };
+
+            if (['cnn', 'naaim', 'aaii_spread', 'pcr', 'rsi', 'vix'].some(f => isNaN(inputs[f]))) {
+                alert("Molimo unesite sve podatke.");
+                return;
+            }
+
+            const scores = {
+                cnn: inputs.cnn,
+                naaim: normalize(inputs.naaim, 30, 100),
+                aaii: normalize(inputs.aaii_spread, -20, 30),
+                pcr: normalizeInverted(inputs.pcr, 0.5, 1.5),
+                rsi: normalize(inputs.rsi, 30, 70),
+                vix: normalizeInverted(inputs.vix, 12, 40),
+                dxy_trend: inputs.dxy_30wma === 'gore' ? 100 : inputs.dxy_30wma === 'dolje' ? 0 : 50,
+                dxy_momentum: inputs.dxy_momentum === 'bullish_cross' ? 100 : inputs.dxy_momentum === 'bearish_cross' ? 0 : 50
+            };
+
+            let rawScore = Object.keys(WEIGHTS_SENTIMENT).reduce((sum, k) => sum + scores[k] * WEIGHTS_SENTIMENT[k], 0);
+            rawScore = Math.max(0, Math.min(100, rawScore));
+
+            // --- USE NEW SMA LOGIC ---
+            const dateVal = document.getElementById('dateSentiment').value;
+            const sma5 = getHistoricalSMA(sentimentHistory, dateVal, 5);
+            
+            let final = rawScore;
+            let trendMsg = "";
+            let trendVal = sma5;
+
+            if (sma5 !== null) {
+                final = (rawScore * 0.65) + (sma5 * 0.35);
+                const diff = final - sma5;
+                trendMsg = diff > 0 ? `📈 Momentum raste (+${diff.toFixed(1)})` : `📉 Momentum pada (${diff.toFixed(1)})`;
+            } else {
+                trendMsg = "(Prvi unos)";
+                trendVal = rawScore;
+            }
+            final = Math.max(0, Math.min(100, final));
+
+            let signal, sigClass;
+            if (final <= 10) {
+                signal = 'EXTREME BULLISH';
+                sigClass = 'extreme-bullish';
+            } else if (final <= 30) {
+                signal = 'BULLISH';
+                sigClass = 'bullish';
+            } else if (final <= 70) {
+                signal = 'NEUTRAL';
+                sigClass = 'neutral';
+            } else if (final <= 90) {
+                signal = 'BEARISH';
+                sigClass = 'bearish';
+            } else {
+                signal = 'EXTREME BEARISH';
+                sigClass = 'extreme-bearish';
+            }
+
+            const entry = {
+                date: dateVal ? new Date(dateVal).toLocaleDateString('hr-HR') : new Date().toLocaleDateString('hr-HR'),
+                raw: inputs,
+                score: final.toFixed(1),
+                rawScore: rawScore.toFixed(1),
+                trendSma: trendVal !== null ? trendVal.toFixed(1) : '---',
+                signal
+            };
+
+            if (editingSentimentIndex >= 0) {
+                sentimentHistory[editingSentimentIndex] = entry;
+                cancelEditSentiment();
+            } else {
+                const idx = sentimentHistory.findIndex(e => e.date === entry.date);
+                if (idx !== -1) {
+                    if (!confirm("Unos za ovaj datum već postoji. Želite li ga zamijeniti?")) return;
+                    sentimentHistory[idx] = entry;
+                } else {
+                    sentimentHistory.push(entry);
+                }
+            }
+
+            localStorage.setItem('sentimentHistory', JSON.stringify(sentimentHistory));
+
+            document.getElementById('result').innerHTML = `
+                <div class="result-box ${sigClass}">
+                    <span class="result-score">${final.toFixed(1)}</span>
+                    <span class="result-recommendation">${signal}</span>
+                    <div class="result-details">
+                        <strong>Raw Score:</strong> ${rawScore.toFixed(1)} (65%)<br>
+                        <strong>Trend (SMA5):</strong> ${trendVal ? trendVal.toFixed(1) : '?'} (35%)<br>
+                        ${trendMsg}
+                    </div>
+                </div>
+            `;
+            document.getElementById('result').style.display = 'block';
+            updateAllDisplays();
+            renderSentimentHistoryTable();
+            updateDataStats();
+            updateDashboard();
+            clearForm('sentimentForm');
+        }
+
+        function renderSentimentHistoryTable() {
+            const tbody = document.getElementById('historyTbody');
+            if (sentimentHistory.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="11">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📊</div>
+                                <div class="empty-state-text">Nema unosa</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const sorted = getSortedHistory(sentimentHistory, true);
+            tbody.innerHTML = sorted.map((e, idx) => {
+                const origIdx = sentimentHistory.indexOf(e);
+                const prev = sorted[idx + 1];
+
+                let sigClass = 'sig-hold';
+                if (['EXTREME BULLISH', 'BULLISH'].includes(e.signal)) sigClass = 'sig-buy';
+                if (['BEARISH', 'EXTREME BEARISH'].includes(e.signal)) sigClass = 'sig-sell';
+
+                const rawDisplay = e.rawScore || '?';
+                const smaDisplay = e.trendSma || '-';
+                const dxyStr = (e.raw.dxy_30wma === 'gore' ? '↑' : e.raw.dxy_30wma === 'dolje' ? '↓' : '↔') +
+                    (e.raw.dxy_momentum === 'bullish_cross' ? '(B)' : e.raw.dxy_momentum === 'bearish_cross' ? '(b)' : '');
+
+                return `
+                    <tr>
+                        <td>${e.date}</td>
+                        <td>
+                            <div class="score-cell-content">
+                                <span class="sc-raw" title="Raw Score">${rawDisplay}</span>
+                                <span class="sc-final">${e.score}</span>
+                                <span class="sc-trend" title="SMA5">${smaDisplay}</span>
+                            </div>
+                        </td>
+                        <td><span class="sig-badge ${sigClass}">${e.signal}</span></td>
+                        <td>${formatValWithDelta(e.raw.cnn, prev?.raw.cnn)}</td>
+                        <td>${formatValWithDelta(e.raw.naaim, prev?.raw.naaim)}</td>
+                        <td>${formatValWithDelta(e.raw.aaii_spread, prev?.raw.aaii_spread)}</td>
+                        <td>${formatValWithDelta(e.raw.pcr, prev?.raw.pcr, true)}</td>
+                        <td>${formatValWithDelta(e.raw.rsi, prev?.raw.rsi)}</td>
+                        <td>${formatValWithDelta(e.raw.vix, prev?.raw.vix, true)}</td>
+                        <td>${dxyStr}</td>
+                        <td>
+                            <button class="edit-btn" onclick="editSentimentEntry(${origIdx})" title="Uredi">✏️</button>
+                            <button class="delete-btn" onclick="deleteSentimentEntry(${origIdx})" title="Obriši">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Swing Calculation (Updated v21.2 with FOMO & FOMOAv)
+        function calculateAndSaveSwing() {
+            // 1. Dohvat unosa
+            const inp = {
+                rsi: parseFloat(document.getElementById('swing_rsi').value),
+                fomo: parseFloat(document.getElementById('swing_fomo').value), 
+                fomoav: parseFloat(document.getElementById('swing_fomoav').value), // NOVO
+                cnn: parseFloat(document.getElementById('swing_cnn').value),
+                dxy: document.getElementById('swing_dxy').value,
+                aaii: parseFloat(document.getElementById('swing_aaii').value),
+                vix: parseFloat(document.getElementById('swing_vix').value),
+                vix_change: parseFloat(document.getElementById('swing_vix_change').value)
+            };
+
+            if (['rsi', 'fomo', 'fomoav', 'cnn', 'aaii', 'vix', 'vix_change'].some(f => isNaN(inp[f]))) {
+                alert('Molimo unesite sve podatke (uključujući FOMO i FOMOAv).');
+                return;
+            }
+
+            // 2. Normalizacija rezultata (0-100)
+            const score_rsi = normalize(inp.rsi, 30, 70);
+            const score_fomo = normalize(inp.fomo, 15, 85); 
+            const score_fomoav = normalize(inp.fomoav, 15, 85); // NOVO
+            const score_cnn = inp.cnn;
+            
+            const dxyScores = {
+                strong_up: 100,
+                up: 75,
+                flat: 50,
+                down: 25,
+                strong_down: 0
+            };
+            const score_dxy = dxyScores[inp.dxy] !== undefined ? dxyScores[inp.dxy] : 50;
+            
+            const score_aaii = normalize(inp.aaii, 25, 50);
+            const score_vix = normalizeInverted(inp.vix, 15, 35);
+            const score_vix_change = inp.vix_change > 10 ? 0 : inp.vix_change > 5 ? 25 : inp.vix_change > 0 ? 50 : inp.vix_change > -5 ? 65 : 85;
+
+            // 3. Izračun Raw Score-a s NOVIM PONDERIMA (Total 100%)
+            /*
+            RSI: 19% | CNN: 17% | DXY: 12% | AAII: 12% | VIX: 9% | VIX Δ: 7% | FOMO: 14% | FOMOAv: 10%
+            */
+            let rawScore = 
+                (score_rsi * 0.19) + 
+                (score_fomo * 0.14) + 
+                (score_fomoav * 0.10) + // NOVO
+                (score_cnn * 0.17) + 
+                (score_dxy * 0.12) + 
+                (score_aaii * 0.12) + 
+                (score_vix * 0.09) + 
+                (score_vix_change * 0.07);
+
+            // 4. Bonus / Malus Logika
+            let extraMsg = "";
+            let totalAdjustment = 0; // Pratimo ukupni adjustment za spremanje
+
+            // VIX Bonus/Malus
+            if (inp.vix < 13) {
+                const penalty = (13 - inp.vix) * 3.0;
+                rawScore += penalty;
+                totalAdjustment += penalty;
+                extraMsg += ` [VIX Malus: +${penalty.toFixed(1)}]`;
+            }
+            if (inp.vix > 40) {
+                const bonus = (inp.vix - 40) * 1.5;
+                rawScore -= bonus;
+                totalAdjustment -= bonus;
+                extraMsg += ` [VIX Bonus: -${bonus.toFixed(1)}]`;
+            }
+
+            // FOMO Bonus/Malus
+            if (inp.fomo < 15) {
+                const fomoBonus = (15 - inp.fomo) * 0.5;
+                rawScore -= fomoBonus;
+                totalAdjustment -= fomoBonus;
+                extraMsg += ` [FOMO Bonus: -${fomoBonus.toFixed(1)}]`;
+            }
+            if (inp.fomo > 85) {
+                const fomoMalus = (inp.fomo - 85) * 0.5;
+                rawScore += fomoMalus;
+                totalAdjustment += fomoMalus;
+                extraMsg += ` [FOMO Malus: +${fomoMalus.toFixed(1)}]`;
+            }
+
+            // FOMOAv Bonus/Malus (NOVO)
+            if (inp.fomoav < 15) {
+                const fomoavBonus = (15 - inp.fomoav) * 0.5;
+                rawScore -= fomoavBonus;
+                totalAdjustment -= fomoavBonus;
+                extraMsg += ` [FOMOAv Bonus: -${fomoavBonus.toFixed(1)}]`;
+            }
+            if (inp.fomoav > 85) {
+                const fomoavMalus = (inp.fomoav - 85) * 0.5;
+                rawScore += fomoavMalus;
+                totalAdjustment += fomoavMalus;
+                extraMsg += ` [FOMOAv Malus: +${fomoavMalus.toFixed(1)}]`;
+            }
+
+            rawScore = Math.max(0, Math.min(100, rawScore));
+
+            // 5. Trend Calculation (65% Raw + 35% SMA5)
+            // --- USE NEW SMA LOGIC ---
+            const dateVal = document.getElementById('dateSwing').value;
+            const sma5 = getHistoricalSMA(swingHistory, dateVal, 5);
+            
+            let final = rawScore;
+            let trendMsg = "";
+            let trendVal = sma5;
+
+            if (sma5 !== null) {
+                final = (rawScore * 0.65) + (sma5 * 0.35);
+                const diff = final - sma5;
+                trendMsg = diff > 0 ? `📈 Momentum raste (+${diff.toFixed(1)})` : `📉 Momentum pada (${diff.toFixed(1)})`;
+            } else {
+                trendMsg = "(Prvi unos)";
+                trendVal = rawScore;
+            }
+
+            if (extraMsg) trendMsg += ` ${extraMsg}`;
+            final = Math.max(0, Math.min(100, final));
+
+            // 6. Određivanje Signala
+            let signal;
+            if (final <= 25) signal = 'STRONG BUY';
+            else if (final <= 40) signal = 'BUY';
+            else if (final <= 60) signal = 'HOLD';
+            else if (final <= 75) signal = 'SELL';
+            else signal = 'STRONG SELL';
+
+            let resClass = (final <= 25 || final > 75) ? (final <= 25 ? 'extreme-bullish' : 'extreme-bearish') : (final <= 40 ? 'bullish' : (final <= 60 ? 'neutral' : 'bearish'));
+
+            const entry = {
+                date: dateVal ? new Date(dateVal).toLocaleDateString('hr-HR') : new Date().toLocaleDateString('hr-HR'),
+                raw: inp,
+                score: final.toFixed(1),
+                rawScore: rawScore.toFixed(1),
+                trendSma: trendVal !== null ? trendVal.toFixed(1) : '---',
+                signal,
+                adjustment: totalAdjustment // Spremamo adjustment za kasniji prikaz
+            };
+
+            if (editingSwingIndex >= 0) {
+                swingHistory[editingSwingIndex] = entry;
+                cancelEditSwing();
+            } else {
+                const idx = swingHistory.findIndex(e => e.date === entry.date);
+                if (idx !== -1) {
+                    if (!confirm("Unos za ovaj datum već postoji. Želite li ga zamijeniti?")) return;
+                    swingHistory[idx] = entry;
+                } else {
+                    swingHistory.push(entry);
+                }
+            }
+
+            localStorage.setItem('swingHistory', JSON.stringify(swingHistory));
+            
+            // Ažuriranje UI-a
+            updateSwingGauge(final, signal);
+            showIndicatorBreakdown(inp, {
+                rsi: score_rsi,
+                fomo: score_fomo, 
+                fomoav: score_fomoav, // NOVO
+                cnn: score_cnn,
+                dxy: score_dxy,
+                aaii: score_aaii,
+                vix: score_vix,
+                vix_change: score_vix_change
+            }, totalAdjustment); 
+
+            document.getElementById('swingResult').innerHTML = `
+                <div class="result-box ${resClass}">
+                    <span class="result-score">${final.toFixed(1)}</span>
+                    <span class="result-recommendation">${signal}</span>
+                    <div class="result-details">
+                        <strong>Raw Score:</strong> ${rawScore.toFixed(1)} (65%)<br>
+                        <strong>Trend (SMA5):</strong> ${trendVal ? trendVal.toFixed(1) : '?'} (35%)<br>
+                        ${trendMsg}
+                    </div>
+                </div>
+            `;
+            document.getElementById('swingResult').style.display = 'block';
+            renderSwingHistoryTable();
+            updateAllDisplays();
+            updateDataStats();
+            updateSwingDashboard();
+            clearForm('swingForm');
+        }
+
+        function renderSwingHistoryTable() {
+            const tbody = document.getElementById('swingHistoryTbody');
+            if (swingHistory.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="12">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">⚡</div>
+                                <div class="empty-state-text">Nema unosa</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const dxyLabels = {
+                strong_up: '↑↑',
+                up: '↑',
+                flat: '↔',
+                down: '↓',
+                strong_down: '↓↓'
+            };
+            const sorted = getSortedHistory(swingHistory, true);
+
+            tbody.innerHTML = sorted.map((e, idx) => {
+                const origIdx = swingHistory.indexOf(e);
+                const prev = sorted[idx + 1];
+                let sigClass = 'sig-hold';
+                if (e.signal.includes('BUY')) sigClass = 'sig-buy';
+                if (e.signal.includes('SELL')) sigClass = 'sig-sell';
+                const smaDisplay = e.trendSma ? e.trendSma : '-';
+
+                // Handling old data 
+                const fomoVal = e.raw.fomo !== undefined ? e.raw.fomo : null;
+                const prevFomo = prev && prev.raw.fomo !== undefined ? prev.raw.fomo : null;
+                const fomoDisplay = fomoVal !== null ? formatValWithDelta(fomoVal, prevFomo, true) : '-';
+
+                // Handling FOMOAv
+                const fomoAvVal = e.raw.fomoav !== undefined ? e.raw.fomoav : null;
+                const prevFomoAv = prev && prev.raw.fomoav !== undefined ? prev.raw.fomoav : null;
+                const fomoAvDisplay = fomoAvVal !== null ? formatValWithDelta(fomoAvVal, prevFomoAv, true) : '-';
+
+                return `
+                    <tr>
+                        <td>${e.date}</td>
+                        <td>
+                            <div class="score-cell-content">
+                                <span class="sc-raw" title="Raw Score">${e.rawScore || '?'}</span>
+                                <span class="sc-final">${e.score}</span>
+                                <span class="sc-trend" title="SMA5">${smaDisplay}</span>
+                            </div>
+                        </td>
+                        <td><span class="sig-badge ${sigClass}">${e.signal}</span></td>
+                        <td>${formatValWithDelta(e.raw.rsi, prev?.raw.rsi)}</td>
+                        <td>${fomoDisplay}</td> 
+                        <td>${fomoAvDisplay}</td> <td>${formatValWithDelta(e.raw.cnn, prev?.raw.cnn)}</td>
+                        <td>${dxyLabels[e.raw.dxy] || '?'}</td>
+                        <td>${formatValWithDelta(e.raw.aaii, prev?.raw.aaii)}%</td>
+                        <td>${formatValWithDelta(e.raw.vix, prev?.raw.vix, true)}</td>
+                        <td>${e.raw.vix_change}%</td>
+                        <td>
+                            <button class="edit-btn" onclick="editSwingEntry(${origIdx})" title="Uredi">✏️</button>
+                            <button class="delete-btn" onclick="deleteSwingEntry(${origIdx})" title="Obriši">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Edit/Delete Functions
+        function editSentimentEntry(i) {
+            const e = sentimentHistory[i];
+            editingSentimentIndex = i;
+            document.getElementById('sentimentEditIndicator').classList.add('active');
+            document.getElementById('editingDateSentiment').textContent = e.date;
+            const [d, m, y] = e.date.split('.');
+            document.getElementById('dateSentiment').value = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            document.getElementById('cnn').value = e.raw.cnn;
+            document.getElementById('naaim').value = e.raw.naaim;
+            document.getElementById('aaii_spread').value = e.raw.aaii_spread;
+            document.getElementById('pcr').value = e.raw.pcr;
+            document.getElementById('rsi').value = e.raw.rsi;
+            document.getElementById('vix').value = e.raw.vix;
+            document.getElementById('dxy_30wma').value = e.raw.dxy_30wma;
+            document.getElementById('dxy_momentum').value = e.raw.dxy_momentum;
+            document.getElementById('sentimentSubmitBtn').textContent = 'Spremi Promjene';
+        }
+
+        function cancelEditSentiment() {
+            editingSentimentIndex = -1;
+            document.getElementById('sentimentEditIndicator').classList.remove('active');
+            document.getElementById('sentimentSubmitBtn').textContent = 'Izračunaj Sentiment';
+        }
+
+        function deleteSentimentEntry(i) {
+            if (confirm("Jeste li sigurni da želite obrisati ovaj unos?")) {
+                sentimentHistory.splice(i, 1);
+                localStorage.setItem('sentimentHistory', JSON.stringify(sentimentHistory));
+                updateAllDisplays();
+                renderSentimentHistoryTable();
+                updateDataStats();
+                updateDashboard();
+            }
+        }
+
+        function deleteAllSentimentEntries() {
+            if (confirm("Jeste li sigurni da želite obrisati SVE sentiment unose?")) {
+                sentimentHistory = [];
+                localStorage.removeItem('sentimentHistory');
+                updateAllDisplays();
+                renderSentimentHistoryTable();
+                updateDataStats();
+                updateDashboard();
+                document.getElementById('result').style.display = 'none';
+            }
+        }
+
+        function editSwingEntry(i) {
+            const e = swingHistory[i];
+            editingSwingIndex = i;
+            document.getElementById('swingEditIndicator').classList.add('active');
+            document.getElementById('editingDateSwing').textContent = e.date;
+            const [d, m, y] = e.date.split('.');
+            document.getElementById('dateSwing').value = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            
+            document.getElementById('swing_rsi').value = e.raw.rsi;
+            document.getElementById('swing_fomo').value = e.raw.fomo !== undefined ? e.raw.fomo : 0; 
+            document.getElementById('swing_fomoav').value = e.raw.fomoav !== undefined ? e.raw.fomoav : 0; // NOVO
+            document.getElementById('swing_cnn').value = e.raw.cnn;
+            document.getElementById('swing_dxy').value = e.raw.dxy;
+            document.getElementById('swing_aaii').value = e.raw.aaii;
+            document.getElementById('swing_vix').value = e.raw.vix;
+            document.getElementById('swing_vix_change').value = e.raw.vix_change;
+            
+            document.getElementById('swingSubmitBtn').textContent = 'Spremi Promjene';
+            
+            // Show breakdown if available
+            if (e.rawScore !== undefined) {
+                const score_rsi = normalize(e.raw.rsi, 30, 70);
+                const score_fomo = e.raw.fomo !== undefined ? normalize(e.raw.fomo, 15, 85) : 0;
+                const score_fomoav = e.raw.fomoav !== undefined ? normalize(e.raw.fomoav, 15, 85) : 0; // NOVO
+                const score_cnn = e.raw.cnn;
+                const dxyScores = { strong_up: 100, up: 75, flat: 50, down: 25, strong_down: 0 };
+                const score_dxy = dxyScores[e.raw.dxy] !== undefined ? dxyScores[e.raw.dxy] : 50;
+                const score_aaii = normalize(e.raw.aaii, 25, 50);
+                const score_vix = normalizeInverted(e.raw.vix, 15, 35);
+                const score_vix_change = e.raw.vix_change > 10 ? 0 : e.raw.vix_change > 5 ? 25 : e.raw.vix_change > 0 ? 50 : e.raw.vix_change > -5 ? 65 : 85;
+                
+                updateSwingGauge(parseFloat(e.score), e.signal);
+                
+                const adj = e.adjustment !== undefined ? e.adjustment : (e.vixAdjustment || 0);
+
+                showIndicatorBreakdown(e.raw, {
+                    rsi: score_rsi,
+                    fomo: score_fomo,
+                    fomoav: score_fomoav, // NOVO
+                    cnn: score_cnn,
+                    dxy: score_dxy,
+                    aaii: score_aaii,
+                    vix: score_vix,
+                    vix_change: score_vix_change
+                }, adj);
+            }
+        }
+
+        function cancelEditSwing() {
+            editingSwingIndex = -1;
+            document.getElementById('swingEditIndicator').classList.remove('active');
+            document.getElementById('swingSubmitBtn').textContent = 'Izračunaj Swing Signal';
+        }
+
+        function deleteSwingEntry(i) {
+            if (confirm("Jeste li sigurni da želite obrisati ovaj unos?")) {
+                swingHistory.splice(i, 1);
+                localStorage.setItem('swingHistory', JSON.stringify(swingHistory));
+                renderSwingHistoryTable();
+                updateAllDisplays();
+                updateDataStats();
+                updateSwingDashboard();
+            }
+        }
+
+        function deleteAllSwingEntries() {
+            if (confirm("Jeste li sigurni da želite obrisati SVE swing unose?")) {
+                swingHistory = [];
+                localStorage.removeItem('swingHistory');
+                renderSwingHistoryTable();
+                updateAllDisplays();
+                updateDataStats();
+                updateSwingDashboard();
+                document.getElementById('swingResult').style.display = 'none';
+                document.getElementById('swingGaugeValue').textContent = '---';
+                document.getElementById('swingGaugeLabel').textContent = 'UNESI';
+                document.getElementById('swingSignalBox').style.display = 'none';
+                document.getElementById('indicatorBreakdown').style.display = 'none';
+            }
+        }
+
+        // Gauge Functions
+        function updateSwingGauge(score, signal) {
+            const gauge = document.getElementById('gaugeFill');
+            const offset = 251.2 - (score / 100) * 251.2;
+            gauge.style.strokeDashoffset = offset;
+
+            let color;
+            if (score <= 25) color = '#10b981';
+            else if (score <= 40) color = '#7cb342';
+            else if (score <= 60) color = '#f59e0b';
+            else if (score <= 75) color = '#ff9800';
+            else color = '#ef4444';
+
+            gauge.style.stroke = color;
+            document.getElementById('swingGaugeValue').textContent = score.toFixed(1);
+            document.getElementById('swingGaugeLabel').textContent = signal || 'UNESI';
+            document.getElementById('swingSignalBox').style.display = 'block';
+
+            let boxClass = 'signal-box ';
+            if (score <= 25) boxClass += 'extreme-bullish';
+            else if (score <= 40) boxClass += 'bullish';
+            else if (score <= 60) boxClass += 'neutral';
+            else if (score <= 75) boxClass += 'bearish';
+            else boxClass += 'extreme-bearish';
+
+            document.getElementById('swingSignalBox').className = boxClass;
+            document.getElementById('swingSignalText').textContent = signal;
+        }
+
+        function showIndicatorBreakdown(raw, scores, adjustment = 0) {
+            const getClass = s => s <= 35 ? 'bullish-ind' : s >= 65 ? 'bearish-ind' : 'neutral-ind';
+            const getSignal = s => s <= 35 ? '🟢 Bullish' : s >= 65 ? '🔴 Bearish' : '🟡 Neutral';
+            const dxyL = {
+                'strong_up': 'Snažno ↑',
+                'up': 'Raste ↑',
+                'flat': 'Stabilan',
+                'down': 'Pada ↓',
+                'strong_down': 'Snažno ↓'
+            };
+
+            // Calculate weighted contributions (updated weights v21.2)
+            const weights = {
+                rsi: 0.19,
+                cnn: 0.17,
+                aaii: 0.12,
+                fomo: 0.14,
+                fomoav: 0.10, // NOVO
+                dxy: 0.12,
+                vix: 0.09,
+                vix_change: 0.07
+            };
+
+            const contributions = {
+                rsi: (scores.rsi * weights.rsi).toFixed(2),
+                fomo: (scores.fomo * weights.fomo).toFixed(2), 
+                fomoav: (scores.fomoav * weights.fomoav).toFixed(2), // NOVO
+                cnn: (scores.cnn * weights.cnn).toFixed(2),
+                dxy: (scores.dxy * weights.dxy).toFixed(2),
+                aaii: (scores.aaii * weights.aaii).toFixed(2),
+                vix: (scores.vix * weights.vix).toFixed(2),
+                vix_change: (scores.vix_change * weights.vix_change).toFixed(2)
+            };
+
+            // Calculate min/max possible contributions
+            const ranges = {
+                rsi: { min: (0 * weights.rsi).toFixed(1), max: (100 * weights.rsi).toFixed(1) },
+                fomo: { min: (0 * weights.fomo).toFixed(1), max: (100 * weights.fomo).toFixed(1) }, 
+                fomoav: { min: (0 * weights.fomoav).toFixed(1), max: (100 * weights.fomoav).toFixed(1) }, // NOVO
+                cnn: { min: (0 * weights.cnn).toFixed(1), max: (100 * weights.cnn).toFixed(1) },
+                dxy: { min: (0 * weights.dxy).toFixed(1), max: (100 * weights.dxy).toFixed(1) },
+                aaii: { min: (0 * weights.aaii).toFixed(1), max: (100 * weights.aaii).toFixed(1) },
+                vix: { min: (0 * weights.vix).toFixed(1), max: (100 * weights.vix).toFixed(1) },
+                vix_change: { min: (0 * weights.vix_change).toFixed(1), max: (100 * weights.vix_change).toFixed(1) }
+            };
+
+            // Add Adjustment info (VIX + FOMO + FOMOAv)
+            let adjustmentHTML = '';
+            if (adjustment !== 0) {
+                const colorClass = adjustment > 0 ? 'var(--danger-text)' : 'var(--success-text)';
+                const bgClass = adjustment > 0 ? 'var(--danger-bg)' : 'var(--success-bg)';
+                const icon = adjustment > 0 ? '⚠️' : '🚀';
+                
+                adjustmentHTML = `
+                    <div style="grid-column: 1 / -1; margin-top: 8px; padding: 12px; background: ${bgClass}; border-radius: 8px; font-weight: 600; color: ${colorClass}; text-align: center; border: 1px solid currentColor;">
+                        ${icon} Aktivni Bonus/Malus (VIX/FOMO/FOMOAv): ${adjustment > 0 ? '+' : ''}${adjustment.toFixed(2)} bodova na Raw Score.
+                    </div>
+                `;
+            }
+
+            document.getElementById('indicatorBreakdown').innerHTML = `
+                <div class="indicator-item ${getClass(scores.rsi)}">
+                    <div class="indicator-name">Daily RSI</div>
+                    <div class="indicator-value">${raw.rsi}</div>
+                    <div class="indicator-signal">${getSignal(scores.rsi)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.rsi} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.rsi.max} (19%)</div>
+                    </div>
+                </div>
+
+                <div class="indicator-item ${getClass(scores.fomo)}">
+                    <div class="indicator-name">FOMO ⚡</div>
+                    <div class="indicator-value">${raw.fomo}%</div>
+                    <div class="indicator-signal">${getSignal(scores.fomo)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.fomo} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.fomo.max} (14%)</div>
+                    </div>
+                </div>
+
+                <div class="indicator-item ${getClass(scores.fomoav)}">
+                    <div class="indicator-name">FOMO Av ⚡</div>
+                    <div class="indicator-value">${raw.fomoav}%</div>
+                    <div class="indicator-signal">${getSignal(scores.fomoav)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.fomoav} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.fomoav.max} (10%)</div>
+                    </div>
+                </div>
+
+                <div class="indicator-item ${getClass(scores.cnn)}">
+                    <div class="indicator-name">CNN</div>
+                    <div class="indicator-value">${raw.cnn}</div>
+                    <div class="indicator-signal">${getSignal(scores.cnn)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.cnn} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.cnn.max} (17%)</div>
+                    </div>
+                </div>
+                <div class="indicator-item ${getClass(scores.dxy)}">
+                    <div class="indicator-name">DXY</div>
+                    <div class="indicator-value">${dxyL[raw.dxy]}</div>
+                    <div class="indicator-signal">${getSignal(scores.dxy)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.dxy} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.dxy.max} (12%)</div>
+                    </div>
+                </div>
+                <div class="indicator-item ${getClass(scores.aaii)}">
+                    <div class="indicator-name">AAII Bulls</div>
+                    <div class="indicator-value">${raw.aaii}%</div>
+                    <div class="indicator-signal">${getSignal(scores.aaii)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.aaii} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.aaii.max} (12%)</div>
+                    </div>
+                </div>
+                <div class="indicator-item ${getClass(scores.vix)}">
+                    <div class="indicator-name">VIX</div>
+                    <div class="indicator-value">${raw.vix}</div>
+                    <div class="indicator-signal">${getSignal(scores.vix)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.vix} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.vix.max} (9%)</div>
+                    </div>
+                </div>
+                <div class="indicator-item ${getClass(scores.vix_change)}">
+                    <div class="indicator-name">VIX Δ</div>
+                    <div class="indicator-value">${raw.vix_change}%</div>
+                    <div class="indicator-signal">${getSignal(scores.vix_change)}</div>
+                    <div class="indicator-contribution">
+                        <div class="contribution-row">
+                            <span>Doprinos:</span>
+                            <span class="contribution-value">${contributions.vix_change} bod.</span>
+                        </div>
+                        <div class="contribution-range">Max: ${ranges.vix_change.max} (7%)</div>
+                    </div>
+                </div>
+                ${adjustmentHTML}
+            `;
+            document.getElementById('indicatorBreakdown').style.display = 'grid';
+        }
+
+        // Chart Functions
+        function updateAllDisplays() {
+            updateSentimentChart();
+            updateDashboard();
+        }
+
+        function filterDataByPeriod(data) {
+            if (chartPeriodDays === 0) return data; // Return all data
+            
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - chartPeriodDays);
+            
+            return data.filter(entry => {
+                const entryDate = parseHrDate(entry.date);
+                return entryDate >= cutoffDate;
+            });
+        }
+
+        function setChartPeriod(days) {
+            chartPeriodDays = days;
+            
+            // Update active button
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.getAttribute('data-period')) === days) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            updateSentimentChart();
+        }
+
+        function updateSentimentChart() {
+            if (!sentimentChart) return;
+            
+            // Filter data based on selected period
+            const filteredSentiment = filterDataByPeriod(sentimentHistory);
+            const filteredSwing = filterDataByPeriod(swingHistory);
+            
+            // Get all unique dates from filtered data
+            const all = [...filteredSentiment, ...filteredSwing]
+                .map(e => e.date)
+                .filter((v, i, a) => a.indexOf(v) === i)
+                .sort((a, b) => parseHrDate(a) - parseHrDate(b));
+            
+            sentimentChart.data.labels = all;
+            sentimentChart.data.datasets[0].data = all.map(d => filteredSentiment.find(e => e.date === d)?.score);
+            sentimentChart.data.datasets[1].data = all.map(d => filteredSwing.find(e => e.date === d)?.score);
+            sentimentChart.update();
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            const container = document.getElementById('sentimentDashboard');
+            
+            if (!sentimentHistory || sentimentHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📊</div>
+                            <div class="empty-state-text">Nema podataka za dashboard</div>
+                            <p style="color: var(--text-tertiary); margin-top: 8px;">Dodaj prvi unos da vidiš insights</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = getSortedHistory(sentimentHistory, true);
+            const latest = sorted[0];
+            const latestScore = parseFloat(latest.score);
+            
+            // Calculate trends
+            const last7 = sorted.slice(0, 7);
+            const avg7 = last7.reduce((sum, e) => sum + parseFloat(e.score), 0) / last7.length;
+            const last30 = sorted.slice(0, 30);
+            const avg30 = last30.length > 0 ? last30.reduce((sum, e) => sum + parseFloat(e.score), 0) / last30.length : avg7;
+            
+            // Trend calculation
+            const weekAgo = sorted[7] ? parseFloat(sorted[7].score) : latestScore;
+            const trendChange = latestScore - weekAgo;
+            const trendPercent = weekAgo !== 0 ? ((trendChange / weekAgo) * 100) : 0;
+            
+            // Volatility
+            const volatility = last7.length > 1 ? calculateVolatility(last7) : 0;
+            
+            // Zone analysis
+            const extremeCount = sorted.slice(0, 30).filter(e => parseFloat(e.score) <= 10 || parseFloat(e.score) > 90).length;
+            const daysInExtreme = sorted.findIndex(e => parseFloat(e.score) > 10 && parseFloat(e.score) <= 90);
+            
+            // Generate insights
+            const insights = generateInsights(latestScore, trendChange, volatility, extremeCount, daysInExtreme, sorted);
+            
+            // Get signal info
+            const { color, bgColor, borderColor, emoji, actionText } = getSignalInfo(latestScore);
+            
+            container.innerHTML = `
+                <div class="dashboard-card" style="grid-column: span 1;">
+                    <div class="dashboard-card-header">
+                        <span class="dashboard-icon">${emoji}</span>
+                        <h3 class="dashboard-title">Trenutni Sentiment</h3>
+                    </div>
+                    <div class="dashboard-value">${latestScore.toFixed(1)}</div>
+                    <div class="dashboard-label" style="color: ${color};">${latest.signal}</div>
+                    <div class="dashboard-sublabel">
+                        <span>${latest.date}</span>
+                    </div>
+                    <div class="trend-indicator ${trendChange > 2 ? 'trend-up' : trendChange < -2 ? 'trend-down' : 'trend-neutral'}">
+                        ${trendChange > 0 ? '📈' : trendChange < 0 ? '📉' : '➡️'}
+                        ${trendChange > 0 ? '+' : ''}${trendChange.toFixed(1)} bodova (7d)
+                    </div>
+                    <div class="alert-box ${latestScore <= 10 ? 'alert-success' : latestScore > 90 ? 'alert-danger' : latestScore <= 30 ? 'alert-success' : latestScore > 70 ? 'alert-warning' : ''}" style="display: ${latestScore <= 30 || latestScore > 70 ? 'flex' : 'none'};">
+                        <span style="font-size: 1.5rem;">${latestScore <= 30 ? '🎯' : '⚠️'}</span>
+                        <span>${actionText}</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <span class="dashboard-icon">📊</span>
+                        <h3 class="dashboard-title">Trend Analiza</h3>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <div class="stat-item-value">${avg7.toFixed(1)}</div>
+                            <div class="stat-item-label">Prosjek 7d</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item-value">${avg30.toFixed(1)}</div>
+                            <div class="stat-item-label">Prosjek 30d</div>
+                        </div>
+                    </div>
+                    <div class="zone-indicator">
+                        <span class="zone-label">Volatilnost:</span>
+                        <span class="zone-badge" style="background: ${volatility > 15 ? 'var(--danger-bg)' : volatility > 8 ? 'var(--warning-bg)' : 'var(--success-bg)'}; color: ${volatility > 15 ? 'var(--danger-text)' : volatility > 8 ? 'var(--warning-text)' : 'var(--success-text)'};">
+                            ${volatility.toFixed(1)}% ${volatility > 15 ? '🔥' : volatility > 8 ? '⚡' : '✅'}
+                        </span>
+                    </div>
+                    <div class="mini-chart" title="Zadnjih 7 dana">
+                        ${last7.reverse().map(e => {
+                            const score = parseFloat(e.score);
+                            const height = (score / 100) * 100;
+                            const barColor = score <= 10 ? '#059669' : score <= 30 ? '#22c55e' : score <= 70 ? '#facc15' : score <= 90 ? '#ef4444' : '#dc2626';
+                            return `<div class="mini-bar" style="height: ${height}%; background: ${barColor};" title="${e.date}: ${score}"></div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="grid-column: span 2;">
+                    <div class="dashboard-card-header">
+                        <span class="dashboard-icon">💡</span>
+                        <h3 class="dashboard-title">Smart Insights</h3>
+                    </div>
+                    ${insights.map(insight => `
+                        <div class="insight-item">
+                            <span class="insight-icon">${insight.icon}</span>
+                            <div class="insight-text">${insight.text}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function calculateVolatility(data) {
+            if (data.length < 2) return 0;
+            const values = data.map(e => parseFloat(e.score));
+            const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+            const variance = values.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / values.length;
+            return Math.sqrt(variance);
+        }
+
+        function getSignalInfo(score) {
+            if (score <= 10) return {
+                color: '#059669',
+                bgColor: 'var(--success-bg)',
+                borderColor: 'var(--success-border)',
+                emoji: '🚀',
+                actionText: 'Ekstremni strah - potencijalna prilika za kupnju!'
+            };
+            if (score <= 30) return {
+                color: '#22c55e',
+                bgColor: '#f0fdf4',
+                borderColor: '#bbf7d0',
+                emoji: '📈',
+                actionText: 'Bullish sentiment - pozitivna zona'
+            };
+            if (score <= 70) return {
+                color: '#facc15',
+                bgColor: 'var(--warning-bg)',
+                borderColor: 'var(--warning-border)',
+                emoji: '⚖️',
+                actionText: 'Neutralna zona - pratite situaciju'
+            };
+            if (score <= 90) return {
+                color: '#ef4444',
+                bgColor: '#fef2f2',
+                borderColor: '#fecaca',
+                emoji: '⚠️',
+                actionText: 'Bearish sentiment - oprez preporučen'
+            };
+            return {
+                color: '#dc2626',
+                bgColor: 'var(--danger-bg)',
+                borderColor: 'var(--danger-border)',
+                emoji: '🔴',
+                actionText: 'Ekstremna pohlepa - potencijalno prevrednovanje!'
+            };
+        }
+
+        function generateInsights(current, trendChange, volatility, extremeCount, daysInExtreme, history) {
+            const insights = [];
+            
+            // Trend insight
+            if (Math.abs(trendChange) > 10) {
+                insights.push({
+                    icon: trendChange > 0 ? '📈' : '📉',
+                    text: `<strong>${trendChange > 0 ? 'Snažan rast' : 'Snažan pad'}</strong> od ${Math.abs(trendChange).toFixed(1)} bodova u zadnjih 7 dana. ${trendChange > 0 ? 'Sentiment postaje bearish.' : 'Sentiment postaje bullish.'}`
+                });
+            } else if (Math.abs(trendChange) > 5) {
+                insights.push({
+                    icon: '↗️',
+                    text: `Umjeren ${trendChange > 0 ? 'rast' : 'pad'} sentimenta. Trend je ${trendChange > 0 ? 'prema višim' : 'prema nižim'} vrijednostima.`
+                });
+            } else {
+                insights.push({
+                    icon: '➡️',
+                    text: `Sentiment je relativno <strong>stabilan</strong> u zadnjih 7 dana (promjena: ${trendChange.toFixed(1)} bodova).`
+                });
+            }
+            
+            // Volatility insight
+            if (volatility > 15) {
+                insights.push({
+                    icon: '🔥',
+                    text: `<strong>Visoka volatilnost</strong> (${volatility.toFixed(1)}%). Tržište pokazuje velike oscilacije - povećan rizik.`
+                });
+            } else if (volatility > 8) {
+                insights.push({
+                    icon: '⚡',
+                    text: `Umjerena volatilnost (${volatility.toFixed(1)}%). Tržište je aktivno, ali stabilno.`
+                });
+            } else {
+                insights.push({
+                    icon: '✅',
+                    text: `Niska volatilnost (${volatility.toFixed(1)}%). Tržište je mirno i predvidljivo.`
+                });
+            }
+            
+            // Extreme zone insight
+            if (current <= 10 || current > 90) {
+                insights.push({
+                    icon: '🎯',
+                    text: `Sentiment je u <strong>ekstremnoj zoni</strong>! ${daysInExtreme >= 0 && daysInExtreme < 10 ? `Već ${daysInExtreme + 1} dana u ekstremu.` : 'Historijski, ovo su bile prekretnice.'}` 
+                });
+            } else if (extremeCount > 5) {
+                insights.push({
+                    icon: '📊',
+                    text: `U zadnjih 30 dana, sentiment je bio u ekstremnoj zoni ${extremeCount} puta - tržište je volatilno.`
+                });
+            }
+            
+            // Zone change insight
+            if (history.length >= 2) {
+                const prev = history[1];
+                const prevScore = parseFloat(prev.score);
+                const crossedZone = getCrossedZone(prevScore, current);
+                if (crossedZone) {
+                    insights.push({
+                        icon: '🔄',
+                        text: `<strong>Promjena zone!</strong> Sentiment je prešao iz ${crossedZone.from} u ${crossedZone.to} zonu.`
+                    });
+                }
+            }
+            
+            // Historical comparison
+            if (history.length >= 30) {
+                const avg30 = history.slice(0, 30).reduce((sum, e) => sum + parseFloat(e.score), 0) / 30;
+                const deviation = current - avg30;
+                if (Math.abs(deviation) > 15) {
+                    insights.push({
+                        icon: deviation > 0 ? '⬆️' : '⬇️',
+                        text: `Trenutni sentiment je ${Math.abs(deviation).toFixed(1)} bodova ${deviation > 0 ? 'viši' : 'niži'} od 30-dnevnog prosjeka.`
+                    });
+                }
+            }
+            
+            return insights;
+        }
+
+        function getCrossedZone(prev, current) {
+            const getZone = (score) => {
+                if (score <= 10) return 'Extreme Bullish';
+                if (score <= 30) return 'Bullish';
+                if (score <= 70) return 'Neutral';
+                if (score <= 90) return 'Bearish';
+                return 'Extreme Bearish';
+            };
+            
+            const prevZone = getZone(prev);
+            const currentZone = getZone(current);
+            
+            if (prevZone !== currentZone) {
+                return { from: prevZone, to: currentZone };
+            }
+            return null;
+        }
+
+        // Swing Dashboard Functions
+        function updateSwingDashboard() {
+            const container = document.getElementById('swingDashboard');
+            
+            if (!swingHistory || swingHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⚡</div>
+                            <div class="empty-state-text">Nema podataka za dashboard</div>
+                            <p style="color: var(--text-tertiary); margin-top: 8px;">Dodaj prvi unos da vidiš insights</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = getSortedHistory(swingHistory, true);
+            const latest = sorted[0];
+            const latestScore = parseFloat(latest.score);
+            
+            // Calculate trends
+            const last7 = sorted.slice(0, 7);
+            const avg7 = last7.reduce((sum, e) => sum + parseFloat(e.score), 0) / last7.length;
+            const last30 = sorted.slice(0, 30);
+            const avg30 = last30.length > 0 ? last30.reduce((sum, e) => sum + parseFloat(e.score), 0) / last30.length : avg7;
+            
+            // Trend calculation
+            const weekAgo = sorted[7] ? parseFloat(sorted[7].score) : latestScore;
+            const trendChange = latestScore - weekAgo;
+            
+            // Volatility
+            const volatility = last7.length > 1 ? calculateVolatility(last7) : 0;
+            
+            // Signal consistency
+            const recentSignals = sorted.slice(0, 5).map(e => e.signal);
+            const consistentSignal = recentSignals.every(s => s === recentSignals[0]);
+            
+            // Win rate calculation (buying zones)
+            const buySignals = sorted.filter(e => e.signal.includes('BUY'));
+            const buyZoneCount = buySignals.length;
+            
+            // Generate insights
+            const insights = generateSwingInsights(latestScore, trendChange, volatility, consistentSignal, recentSignals, sorted);
+            
+            // Get signal info
+            const { color, bgColor, emoji, actionText } = getSwingSignalInfo(latestScore);
+            
+            container.innerHTML = `
+                <div class="dashboard-card" style="grid-column: span 1;">
+                    <div class="dashboard-card-header">
+                        <span class="dashboard-icon">${emoji}</span>
+                        <h3 class="dashboard-title">Trenutni Swing Signal</h3>
+                    </div>
+                    <div class="dashboard-value">${latestScore.toFixed(1)}</div>
+                    <div class="dashboard-label" style="color: ${color};">${latest.signal}</div>
+                    <div class="dashboard-sublabel">
+                        <span>${latest.date}</span>
+                        <span>•</span>
+                        <span>Kratkoročni (1-5 dana)</span>
+                    </div>
+                    <div class="trend-indicator ${trendChange > 2 ? 'trend-up' : trendChange < -2 ? 'trend-down' : 'trend-neutral'}">
+                        ${trendChange > 0 ? '📈' : trendChange < 0 ? '📉' : '➡️'}
+                        ${trendChange > 0 ? '+' : ''}${trendChange.toFixed(1)} bodova (7d)
+                    </div>
+                    <div class="alert-box ${latestScore <= 25 ? 'alert-success' : latestScore > 75 ? 'alert-danger' : ''}" style="display: ${latestScore <= 25 || latestScore > 75 ? 'flex' : 'none'};">
+                        <span style="font-size: 1.5rem;">${latestScore <= 25 ? '🎯' : '⚠️'}</span>
+                        <span>${actionText}</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <span class="dashboard-icon">📊</span>
+                        <h3 class="dashboard-title">Trading Stats</h3>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <div class="stat-item-value">${avg7.toFixed(1)}</div>
+                            <div class="stat-item-label">Prosjek 7d</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item-value">${buyZoneCount}</div>
+                            <div class="stat-item-label">Buy signala</div>
+                        </div>
+                    </div>
+                    <div class="zone-indicator">
+                        <span class="zone-label">Signal Consistency:</span>
+                        <span class="zone-badge" style="background: ${consistentSignal ? 'var(--success-bg)' : 'var(--warning-bg)'}; color: ${consistentSignal ? 'var(--success-text)' : 'var(--warning-text)'};">
+                            ${consistentSignal ? '✅ Stabilan' : '⚠️ Miješan'}
+                        </span>
+                    </div>
+                    <div class="zone-indicator">
+                        <span class="zone-label">Volatilnost:</span>
+                        <span class="zone-badge" style="background: ${volatility > 15 ? 'var(--danger-bg)' : volatility > 8 ? 'var(--warning-bg)' : 'var(--success-bg)'}; color: ${volatility > 15 ? 'var(--danger-text)' : volatility > 8 ? 'var(--warning-text)' : 'var(--success-text)'};">
+                            ${volatility.toFixed(1)}% ${volatility > 15 ? '🔥' : volatility > 8 ? '⚡' : '✅'}
+                        </span>
+                    </div>
+                    <div class="mini-chart" title="Zadnjih 7 dana">
+                        ${last7.reverse().map(e => {
+                            const score = parseFloat(e.score);
+                            const height = (score / 100) * 100;
+                            const barColor = score <= 25 ? '#059669' : score <= 40 ? '#22c55e' : score <= 60 ? '#facc15' : score <= 75 ? '#ef4444' : '#dc2626';
+                            return `<div class="mini-bar" style="height: ${height}%; background: ${barColor};" title="${e.date}: ${score}"></div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="grid-column: span 2;">
+                    <div class="dashboard-card-header">
+                        <span class="dashboard-icon">💡</span>
+                        <h3 class="dashboard-title">Swing Trading Insights</h3>
+                    </div>
+                    ${insights.map(insight => `
+                        <div class="insight-item">
+                            <span class="insight-icon">${insight.icon}</span>
+                            <div class="insight-text">${insight.text}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function getSwingSignalInfo(score) {
+            if (score <= 25) return {
+                color: '#059669',
+                bgColor: 'var(--success-bg)',
+                emoji: '🚀',
+                actionText: 'Strong Buy zona - odlična prilika za swing trade!'
+            };
+            if (score <= 40) return {
+                color: '#22c55e',
+                bgColor: '#f0fdf4',
+                emoji: '📈',
+                actionText: 'Buy zona - pozitivna prilika'
+            };
+            if (score <= 60) return {
+                color: '#facc15',
+                bgColor: 'var(--warning-bg)',
+                emoji: '⚖️',
+                actionText: 'Hold - čekaj bolju priliku'
+            };
+            if (score <= 75) return {
+                color: '#ef4444',
+                bgColor: '#fef2f2',
+                emoji: '⚠️',
+                actionText: 'Sell zona - razmisli o izlasku'
+            };
+            return {
+                color: '#dc2626',
+                bgColor: 'var(--danger-bg)',
+                emoji: '🔴',
+                actionText: 'Strong Sell - visok rizik za long pozicije!'
+            };
+        }
+
+        function generateSwingInsights(current, trendChange, volatility, consistentSignal, recentSignals, history) {
+            const insights = [];
+            
+            // Signal consistency insight
+            if (consistentSignal) {
+                insights.push({
+                    icon: '🎯',
+                    text: `<strong>Stabilan signal:</strong> Zadnjih 5 unosa pokazuju <strong>${recentSignals[0]}</strong> - jak i konzistentan signal za swing trading.`
+                });
+            } else {
+                const buyCount = recentSignals.filter(s => s.includes('BUY')).length;
+                const sellCount = recentSignals.filter(s => s.includes('SELL')).length;
+                insights.push({
+                    icon: '🔄',
+                    text: `<strong>Miješani signali:</strong> Zadnjih 5 unosa ima ${buyCount} BUY i ${sellCount} SELL signala - tržište je neodlučno.`
+                });
+            }
+            
+            // Trend insight
+            if (Math.abs(trendChange) > 15) {
+                insights.push({
+                    icon: trendChange > 0 ? '📉' : '📈',
+                    text: `<strong>${trendChange > 0 ? 'Snažno pogoršanje' : 'Snažno poboljšanje'}</strong> swing uvjeta (${Math.abs(trendChange).toFixed(1)} bodova). ${trendChange > 0 ? 'Swing prilike se smanjuju.' : 'Sve bolje prilike za swing tradere!'}`
+                });
+            } else if (Math.abs(trendChange) > 8) {
+                insights.push({
+                    icon: trendChange > 0 ? '↗️' : '↘️',
+                    text: `Umjerena promjena swing uvjeta (${trendChange > 0 ? '+' : ''}${trendChange.toFixed(1)} bodova u 7 dana).`
+                });
+            }
+            
+            // Volatility for swing trading
+            if (volatility > 15) {
+                insights.push({
+                    icon: '⚠️',
+                    text: `<strong>Visoka volatilnost (${volatility.toFixed(1)}%)</strong> - odlično za swing trading, ali povećan rizik. Koristite stop-loss!`
+                });
+            } else if (volatility < 5) {
+                insights.push({
+                    icon: '😴',
+                    text: `Niska volatilnost (${volatility.toFixed(1)}%) - tržište je mirno. Možda nije najbolje vrijeme za swing trade.`
+                });
+            }
+            
+            // Extreme zone duration
+            if (current <= 25 || current > 75) {
+                const daysInExtreme = history.findIndex(e => {
+                    const score = parseFloat(e.score);
+                    return score > 25 && score <= 75;
+                });
+                if (daysInExtreme > 3) {
+                    insights.push({
+                        icon: '⏰',
+                        text: `<strong>Ekstremna zona ${daysInExtreme} dana!</strong> ${current <= 25 ? 'Dugotrajna oversold zona - potencijalna reversal točka.' : 'Dugotrajna overbought zona - oprez preporučen.'}`
+                    });
+                } else if (daysInExtreme >= 0) {
+                    insights.push({
+                        icon: '🎯',
+                        text: `Swing signal je u ekstremnoj zoni. ${current <= 25 ? 'Historijski dobar entry point.' : 'Historijski dobar exit point.'}`
+                    });
+                }
+            }
+            
+            // VIX analysis
+            if (history.length > 0) {
+                const avgVix = history.slice(0, 7).reduce((sum, e) => sum + parseFloat(e.raw.vix), 0) / Math.min(7, history.length);
+                if (avgVix > 25) {
+                    insights.push({
+                        icon: '📊',
+                        text: `Prosječni VIX zadnjih 7 dana je ${avgVix.toFixed(1)} - povišen strah u tržištu. Obratite pažnju na veličinu pozicija.`
+                    });
+                } else if (avgVix < 15) {
+                    insights.push({
+                        icon: '🌤️',
+                        text: `Prosječni VIX je nizak (${avgVix.toFixed(1)}) - mirno tržište. Manji swing potencijal, ali i manji rizik.`
+                    });
+                }
+            }
+            
+            // Zone change detection
+            if (history.length >= 2) {
+                const prev = history[1];
+                const prevScore = parseFloat(prev.score);
+                const crossedZone = getSwingCrossedZone(prevScore, current);
+                if (crossedZone) {
+                    insights.push({
+                        icon: '🔔',
+                        text: `<strong>Alert!</strong> Swing signal je prešao iz ${crossedZone.from} u ${crossedZone.to} - potencijalna trading prilika!`
+                    });
+                }
+            }
+            
+            return insights;
+        }
+
+        function getSwingCrossedZone(prev, current) {
+            const getZone = (score) => {
+                if (score <= 25) return 'STRONG BUY';
+                if (score <= 40) return 'BUY';
+                if (score <= 60) return 'HOLD';
+                if (score <= 75) return 'SELL';
+                return 'STRONG SELL';
+            };
+            
+            const prevZone = getZone(prev);
+            const currentZone = getZone(current);
+            
+            if (prevZone !== currentZone) {
+                return { from: prevZone, to: currentZone };
+            }
+            return null;
+        }
+
+        function initSentimentChart() {
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            
+            // Background zones plugin
+            const backgroundZonesPlugin = {
+                id: 'backgroundZones',
+                beforeDraw: (chart) => {
+                    const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+                    
+                    const zones = [
+                        { from: 90, to: 100, color: 'rgba(220, 38, 38, 0.18)', label: 'Extreme Bearish' },      // 90-100 - Deep Red
+                        { from: 70, to: 90, color: 'rgba(239, 68, 68, 0.14)', label: 'Bearish' },              // 70-90 - Medium Red
+                        { from: 30, to: 70, color: 'rgba(250, 204, 21, 0.10)', label: 'Neutral' },             // 30-70 - Soft Yellow
+                        { from: 10, to: 30, color: 'rgba(34, 197, 94, 0.14)', label: 'Bullish' },              // 10-30 - Medium Green
+                        { from: 0, to: 10, color: 'rgba(5, 150, 105, 0.18)', label: 'Extreme Bullish' }        // 0-10 - Deep Green
+                    ];
+                    
+                    ctx.save();
+                    zones.forEach(zone => {
+                        const yTop = y.getPixelForValue(zone.to);
+                        const yBottom = y.getPixelForValue(zone.from);
+                        
+                        ctx.fillStyle = zone.color;
+                        ctx.fillRect(left, yTop, right - left, yBottom - yTop);
+                    });
+                    ctx.restore();
+                }
+            };
+            
+            sentimentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Sentiment',
+                        data: [],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: false,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointHoverRadius: 9,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointHoverBackgroundColor: '#3b82f6',
+                        pointHoverBorderColor: '#ffffff',
+                        pointHoverBorderWidth: 3,
+                        spanGaps: true
+                    }, {
+                        label: 'Swing',
+                        data: [],
+                        borderColor: '#a855f7',
+                        borderDash: [8, 4],
+                        fill: false,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointHoverRadius: 9,
+                        pointBackgroundColor: '#a855f7',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointHoverBackgroundColor: '#a855f7',
+                        pointHoverBorderColor: '#ffffff',
+                        pointHoverBorderWidth: 3,
+                        spanGaps: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                            padding: 16,
+                            titleFont: {
+                                size: 15,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 14
+                            },
+                            bodySpacing: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(1);
+                                        
+                                        // Add sentiment interpretation based on correct zones
+                                        const value = context.parsed.y;
+                                        let interpretation = '';
+                                        if (value <= 10) interpretation = ' (Extreme Bullish)';
+                                        else if (value <= 30) interpretation = ' (Bullish)';
+                                        else if (value <= 70) interpretation = ' (Neutral)';
+                                        else if (value <= 90) interpretation = ' (Bearish)';
+                                        else interpretation = ' (Extreme Bearish)';
+                                        
+                                        label += interpretation;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.08)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                stepSize: 10,
+                                font: {
+                                    size: 12,
+                                    weight: '600'
+                                },
+                                callback: function(value) {
+                                    return value;
+                                }
+                            },
+                            border: {
+                                display: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11,
+                                    weight: '600'
+                                },
+                                maxRotation: 45,
+                                minRotation: 0
+                            },
+                            border: {
+                                display: false
+                            }
+                        }
+                    }
+                },
+                plugins: [backgroundZonesPlugin]
+            });
+        }
+
+        // UI Functions
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+            loadTradingViewWidget();
+        }
+
+        function loadAllData() {
+            try {
+                sentimentHistory = JSON.parse(localStorage.getItem('sentimentHistory') || '[]');
+                swingHistory = JSON.parse(localStorage.getItem('swingHistory') || '[]');
+            } catch (e) {
+                console.error('Error loading data:', e);
+                sentimentHistory = [];
+                swingHistory = [];
+            }
+            renderSentimentHistoryTable();
+            renderSwingHistoryTable();
+            updateDashboard();
+            updateSwingDashboard();
+        }
+
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateSentiment').value = today;
+            document.getElementById('dateSwing').value = today;
+        }
+
+        function loadTradingViewWidget() {
+            const isDark = document.body.classList.contains('dark-mode');
+            const container = document.getElementById('tradingview-widget-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const script = document.createElement('script');
+            script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+            script.async = true;
+            script.innerHTML = JSON.stringify({
+                "symbols": [
+                    { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" },
+                    { "proName": "FOREXCOM:NSXUSD", "title": "Nasdaq 100" },
+                    { "description": "VIX", "proName": "TVC:VIX" },
+                    { "description": "Nafta (WTI)", "proName": "TVC:USOIL" },
+                    { "description": "Zlato", "proName": "TVC:GOLD" },
+                    { "description": "Bitcoin", "proName": "BINANCE:BTCUSDT" }
+                ],
+                "showSymbolLogo": true,
+                "colorTheme": isDark ? "dark" : "light",
+                "isTransparent": true,
+                "displayMode": "adaptive",
+                "locale": "en"
+            });
+            container.appendChild(script);
+        }
+
+        function openTab(e, name) {
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(name).style.display = 'block';
+            if (e) e.currentTarget.classList.add('active');
+        }
+
+        function updateDataStats() {
+            const sCount = sentimentHistory.length;
+            const swCount = swingHistory.length;
+            document.getElementById('dataStats').innerHTML = `
+                <div class="stat-card" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border: 2px solid var(--success-border);">
+                    <div class="stat-label" style="color: var(--success-text);">📈 Sentiment</div>
+                    <div class="stat-value" style="color: var(--success-text);">${sCount}</div>
+                    <div class="stat-unit">unosa</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); border: 2px solid #d8b4fe;">
+                    <div class="stat-label" style="color: #7c3aed;">⚡ Swing</div>
+                    <div class="stat-value" style="color: #6d28d9;">${swCount}</div>
+                    <div class="stat-unit">unosa</div>
+                </div>
+            `;
+        }
+
+        // Backup/Export Functions
+        function exportAllData() {
+            const data = {
+                version: '21.3', // Updated version to reflect fix
+                exportDate: new Date().toISOString(),
+                sentiment: sentimentHistory,
+                swing: swingHistory
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `sentiment_tracker_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        function importAllData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (confirm(`Uvesti podatke?\n\nSentiment unosa: ${data.sentiment?.length || 0}\nSwing unosa: ${data.swing?.length || 0}`)) {
+                        if (data.sentiment) {
+                            sentimentHistory = data.sentiment;
+                            localStorage.setItem('sentimentHistory', JSON.stringify(sentimentHistory));
+                        }
+                        if (data.swing) {
+                            swingHistory = data.swing;
+                            localStorage.setItem('swingHistory', JSON.stringify(swingHistory));
+                        }
+                        loadAllData();
+                        updateAllDisplays();
+                        updateDataStats();
+                        alert('✓ Podaci uspješno uvezeni!');
+                    }
+                } catch (err) {
+                    alert('✗ Greška pri uvođenju podataka: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function deleteAllData() {
+            if (confirm('⚠️ Jeste li sigurni da želite obrisati SVE podatke?\n\nOva akcija se ne može poništiti!')) {
+                sentimentHistory = [];
+                swingHistory = [];
+                localStorage.clear();
+                loadAllData();
+                updateAllDisplays();
+                updateDataStats();
+                document.getElementById('swingResult').style.display = 'none';
+                document.getElementById('result').style.display = 'none';
+                document.getElementById('swingGaugeValue').textContent = '---';
+                document.getElementById('swingGaugeLabel').textContent = 'UNESI';
+                document.getElementById('swingSignalBox').style.display = 'none';
+                document.getElementById('indicatorBreakdown').style.display = 'none';
+                alert('✓ Svi podaci su obrisani.');
+            }
+        }
+
+        function exportSentimentCSV() {
+            if (!sentimentHistory.length) {
+                alert("Nema podataka za izvoz.");
+                return;
+            }
+            let csv = "\uFEFFDatum,Skor,Raw,Trend,Signal\n";
+            sentimentHistory.forEach(e => {
+                csv += `${e.date},${e.score},${e.rawScore},${e.trendSma},${e.signal}\n`;
+            });
+            downloadCSV(csv, "sentiment_history.csv");
+        }
+
+        function exportSwingCSV() {
+            if (!swingHistory.length) {
+                alert('Nema podataka za izvoz.');
+                return;
+            }
+            let csv = '\uFEFFDatum,Skor,Raw,Trend,Signal\n';
+            swingHistory.forEach(e => csv += `${e.date},${e.score},${e.rawScore},${e.trendSma},${e.signal}\n`);
+            downloadCSV(csv, 'swing_history.csv');
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+        }
+    </script>
+</body>
+</html>
